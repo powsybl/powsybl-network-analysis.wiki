@@ -161,3 +161,6 @@ Priority: **P1** = CI or build, check before the merge. **P2** = intersphinx. **
 
 ### powsybl-benchmark
 - **P4:** `README.md`: the link to the `v2.4.0` tag. Leave it; it redirects.
+
+### powsybl-dev-tools
+- **P1:** `scripts/release_train/build_snapshot.sh` : REPO `powsybl-open-loadflow` → `powsybl-network-analysis`, var `LOADFLOW_VERSION` → `NA_VERSION`, var `LOADFLOW_BRANCH` → `NA_BRANCH`, maven property `powsybl.openloadflow.version` → `powsybl.networkanalysis.version` (to be checked), maven property `powsybl-open-loadflow.version` → `powsybl.network-analysis.version` (to be checked), and option "OLF" → "NA"
