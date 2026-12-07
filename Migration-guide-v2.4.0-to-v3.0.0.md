@@ -37,16 +37,16 @@ The artifact keeps its name. If you depend on the load flow, security analysis o
 </dependency>
 ```
 
-The new modules come in transitively:
+The new modules come in transitively, except `powsybl-na-test`, which you only need for tests (see [Test code](#7-test-code)):
 
-| Artifact                | Content                                                                            |
-| ----------------------- | ---------------------------------------------------------------------------------- |
-| `powsybl-na-commons`    | Utilities (`com.powsybl.na.commons`)                                               |
-| `powsybl-na-graph`      | Graph connectivity algorithms (`com.powsybl.na.graph`)                             |
-| `powsybl-na-network`    | Network model: `LfNetwork`, `LfBus`, `LfBranch`… (`com.powsybl.na.network`)        |
-| `powsybl-na-equations`  | Equation system, AC and DC equations (`com.powsybl.na.equations`)                  |
-| `powsybl-na-test`       | Test networks and test utilities (`com.powsybl.na.test`)                           |
-| `powsybl-open-loadflow` | Load flow, security analysis and sensitivity analysis (`com.powsybl.openloadflow`) |
+| Artifact | Content | Transitive from `powsybl-open-loadflow` |
+|---|---|---|
+| `powsybl-na-commons` | Utilities (`com.powsybl.na.commons`) | yes |
+| `powsybl-na-graph` | Graph connectivity algorithms (`com.powsybl.na.graph`) | yes |
+| `powsybl-na-network` | Network model: `LfNetwork`, `LfBus`, `LfBranch`… (`com.powsybl.na.network`) | yes |
+| `powsybl-na-equations` | Equation system, AC and DC equations (`com.powsybl.na.equations`) | yes |
+| `powsybl-na-test` | Test networks and test utilities (`com.powsybl.na.test`) | no, add it with `test` scope |
+| `powsybl-open-loadflow` | Load flow, security analysis and sensitivity analysis (`com.powsybl.openloadflow`) | — |
 
 If your code only needs the network model or the equation system, you can depend on `powsybl-na-network` or `powsybl-na-equations` alone.
 
