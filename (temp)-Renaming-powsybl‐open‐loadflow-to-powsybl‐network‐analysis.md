@@ -1,3 +1,5 @@
+# Plan
+
 The plan below assumes:
 - **GitHub repo:** `powsybl/powsybl-open-loadflow` → `powsybl/powsybl-network-analysis`
 - **Sonar key:** `com.powsybl:powsybl-open-loadflow` → `com.powsybl:powsybl-network-analysis`
@@ -94,3 +96,68 @@ This can happen after the unfreeze.
 - **GitHub repo and Sonar key:** both can be renamed back. Don't create a new repo under the old name, or GitHub's redirects stop.
 - **New Read the Docs project:** can be deleted.
 - **Old Read the Docs project:** nothing is lost until Phase 8, and Phase 8 can be undone by removing the redirect and reactivating the versions.
+
+
+
+# Changes per repository after the rename
+
+**Replacements used everywhere:**
+- GitHub: `https://github.com/powsybl/powsybl-open-loadflow` → `https://github.com/powsybl/powsybl-network-analysis`
+- Read the Docs: `https://powsybl.readthedocs.io/projects/powsybl-open-loadflow/` → `https://powsybl.readthedocs.io/projects/powsybl-network-analysis/`
+- Sonar key: `com.powsybl:powsybl-open-loadflow` → `com.powsybl:powsybl-network-analysis`
+- The Maven artifact `powsybl-open-loadflow` keeps its name. Don't replace it.
+
+Priority: **P1** = CI or build, check before the merge. **P2** = intersphinx. **P3** = docs and Read the Docs links. **P4** = GitHub links.
+
+### pypowsybl
+- **P1:** `.github/workflows/snapshot-ci.yml`: the `check_snapshot_branch.sh` URL → `https://github.com/powsybl/powsybl-network-analysis.git`, and `repository:` → `powsybl/powsybl-network-analysis`. **Also check that the job installs the whole reactor**, since `powsybl-open-loadflow` now depends on the `powsybl-na-*` modules.
+- **P3:** `docs/user_guide/loadflow.rst`: Read the Docs link.
+- **P3:** `docs/user_guide/sensitivity.rst`: 2 Read the Docs links (`sensitivity/sensitivity.html`, `sensitivity/getting_started.html`; both pages still exist).
+
+### powsybl-open-rao
+- **P1:** `.github/workflows/snapshot-ci.yml`: the `check_snapshot_branch.sh` URL and `repository:`. **Check that the job installs the whole reactor.**
+- **P2:** `docs/conf.py`: intersphinx `powsyblopenloadflow` → new Read the Docs URL. Keep the key.
+- **P3:** `docs/faq.md`: the `debugDir` link.
+- **P3:** `docs/algorithms/castor/special-features/hvdc.md`: 2 Read the Docs links.
+- **P3:** `docs/algorithms/monitoring/getting-started.md`: the loadflow parameters link.
+- **P4:** `README.md`: GitHub link.
+
+### powsybl-open-loadflow-knitro-solver
+- **P1:** `.github/workflows/snapshot-ci.yml`: the `check_integration_branch.sh` URL and `repository:`. **Check that the job installs the whole reactor.**
+- **P3:** `README.md`: 2 Read the Docs links (`loadflow/parameters.html`).
+- Leave this repo's own `pom.xml` `<scm>` and badge URLs alone: they only matched because the repo name contains "powsybl-open-loadflow".
+
+### powsybl-distribution
+- **P1:** `.github/workflows/snapshot_ci.yml`: `repository:` → `powsybl/powsybl-network-analysis`. **Check that the job installs the whole reactor.**
+
+### powsybl-core
+- **P2:** `docs/conf.py:131`: intersphinx `powsyblopenloadflow` → new Read the Docs URL. Keep the key.
+- **P3:** 4 direct links to `projects/powsybl-open-loadflow` in `docs/`.
+
+### powsybl-tutorials
+- **P2:** `docs/conf.py`: intersphinx `powsyblopenloadflow` → new Read the Docs URL. Keep the key.
+- **P3:** `loadflow/README.md` and `merging/README.md`: Read the Docs links.
+- **P4:** `sensitivity/README.md`: GitHub link.
+
+### powsybl-open-sc
+- **P2:** `docs/conf.py`: intersphinx `openloadflow` → new Read the Docs URL. Keep the key.
+- **P4:** `sc-implementation/src/main/java/com/powsybl/sc/util/ShuntFeeder.java`: the comment link is outdated because of the module split, not just the rename. New path: `https://github.com/powsybl/powsybl-network-analysis/blob/main/network/src/main/java/com/powsybl/na/network/impl/LfShuntImpl.java`. A permalink to a fixed commit would be more robust.
+
+### powsybl-optimizer
+- **P3:** `docs/gettingStarted.md` and `docs/optimizer/acOptimalPowerflow.md`: Read the Docs links.
+- **P4:** `docs/gettingStarted.md` and `docs/optimizer/acopfInitialization.md`: GitHub links.
+
+### powsybl/.github (org docs)
+- **P3:** `docs/index.md`: Read the Docs link.
+- **P4:** `docs/index.md`, `docs/releasetrain.md`, `BRANCHING_RELEASE_STRATEGY.md`: GitHub links.
+- **P4:** `MAINTAINERS.md`: the section title `### powsybl-open-loadflow`, the release badge (`img.shields.io/github/release/powsybl/powsybl-open-loadflow.svg`) and the repository link.
+
+### powsybl.github.io (website)
+- **P3:** `pages/overview/features.html`: 2 Read the Docs links. You may also want to reword the feature description for the wider scope.
+
+### powsybl-dependencies
+- **P4:** `README.md`: leave the 6 history rows that link to old release tags; they redirect. New rows should use the new repo URL.
+- **Next release (not found by the search):** `pom.xml` (BOM): add the `powsybl-na-*` artifacts next to `powsybl-open-loadflow`.
+
+### powsybl-benchmark
+- **P4:** `README.md`: the link to the `v2.4.0` tag. Leave it; it redirects.
