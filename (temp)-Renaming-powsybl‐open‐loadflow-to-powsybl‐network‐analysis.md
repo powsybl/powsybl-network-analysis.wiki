@@ -7,12 +7,6 @@ The plan below assumes:
 
 ## Phase 0: Prepare
 
-**Done and pushed** (`ce9583828`):
-- [x] README: badges, GitHub links and docs links.
-- [x] `docs/README.md`: docs URL.
-- [x] The 5 javadoc links → `powsybl-na-network` / `com.powsybl.na.network`.
-- [x] `pom.xml` `<scm>`, and `module_name` in `docs/conf.py`.
-
 **Still to do: amend locally, don't push yet:**
 
 | File                                                                    | Change                                                                       |
