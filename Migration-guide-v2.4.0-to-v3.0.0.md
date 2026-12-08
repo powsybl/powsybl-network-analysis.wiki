@@ -2,7 +2,7 @@
 
 Version 3.0.0 restructures the project into several Maven modules under the new name **PowSyBl Network Analysis** (`powsybl-network-analysis`), moves the network model and equation system classes to new packages, and includes the changes merged since 2.4.0.
 
-If you only use Open LoadFlow through the PowSyBl APIs (`LoadFlow`, `SecurityAnalysis`, `SensitivityAnalysis`) with `OpenLoadFlowParameters`, you will most likely only need to [upgrade powsybl-core](#1-dependencies) and [update two enum imports](#3-openloadflowparameters).
+If you only use Open LoadFlow through the PowSyBl APIs (`LoadFlow`, `SecurityAnalysis`, `SensitivityAnalysis`) with `OpenLoadFlowParameters`, you will most likely only need to [upgrade powsybl-core](#1-dependencies): `OpenLoadFlowParameters` is unchanged.
 
 If you use the internal API (`LfNetwork`, equation system, custom solvers, outer loops or post-processors), read the whole guide.
 
@@ -11,13 +11,12 @@ If you use the internal API (`LfNetwork`, equation system, custom solvers, outer
 ## Contents
 1. [Dependencies](#1-dependencies)
 2. [Java packages](#2-java-packages)
-3. [OpenLoadFlowParameters](#3-openloadflowparameters)
-4. [Renamed and removed classes](#4-renamed-and-removed-classes)
-5. [Internal API changes](#5-internal-api-changes)
-6. [Reports](#6-reports)
-7. [Test code](#7-test-code)
-8. [Behavior changes](#8-behavior-changes)
-9. [Links](#9-links)
+3. [Renamed and removed classes](#3-renamed-and-removed-classes)
+4. [Internal API changes](#4-internal-api-changes)
+5. [Reports](#5-reports)
+6. [Test code](#6-test-code)
+7. [Behavior changes](#7-behavior-changes)
+8. [Links](#8-links)
 
 ---
 
@@ -37,7 +36,7 @@ The artifact keeps its name. If you depend on the load flow, security analysis o
 </dependency>
 ```
 
-The new modules come in transitively, except `powsybl-na-test`, which you only need for tests (see [Test code](#7-test-code)):
+The new modules come in transitively, except `powsybl-na-test`, which you only need for tests (see [Test code](#6-test-code)), and `powsybl-na-reduction`, which is a new feature built on top of the load flow:
 
 | Artifact | Content | Transitive from `powsybl-open-loadflow` |
 |---|---|---|
@@ -47,6 +46,7 @@ The new modules come in transitively, except `powsybl-na-test`, which you only n
 | `powsybl-na-equations` | Equation system, AC and DC equations (`com.powsybl.na.equations`) | yes |
 | `powsybl-na-test` | Test networks and test utilities (`com.powsybl.na.test`) | no, add it with `test` scope |
 | `powsybl-open-loadflow` | Load flow, security analysis and sensitivity analysis (`com.powsybl.openloadflow`) | — |
+| `powsybl-na-reduction` | Network reduction with Ward equivalent (`com.powsybl.na.reduction`), new in 3.0.0 | no, it depends on `powsybl-open-loadflow` |
 
 If your code only needs the network model or the equation system, you can depend on `powsybl-na-network` or `powsybl-na-equations` alone.
 
@@ -92,7 +92,7 @@ The network model, the graph algorithms, the equation system and the utilities m
 
 **Unchanged packages:** `com.powsybl.openloadflow` (e.g. `OpenLoadFlowProvider`, `OpenLoadFlowParameters`), `ac` (except `ac.equations`), `ac.solver`, `ac.outerloop`, `dc` (except `dc.equations`), `dc.fastdc`, `lf..`, `sa..`, `sensi..` and `util.mt`.
 
-A few classes also moved within `com.powsybl.openloadflow`, or to a different `na` package than the table suggests. See [section 4](#4-renamed-and-removed-classes).
+A few classes also moved within `com.powsybl.openloadflow`, or to a different `na` package than the table suggests. See [section 3](#3-renamed-and-removed-classes).
 
 **Code typically affected:** `LfNetworkLoaderPostProcessor` plugins, custom `AcSolver`/`AcSolverFactory` implementations, custom outer loops, and code that builds an `LfNetwork` or uses the equation system.
 
@@ -113,37 +113,11 @@ find . -name '*.java' -exec sed -i -E \
   {} +
 ```
 
-Then fix the remaining compilation errors with [section 4](#4-renamed-and-removed-classes), and re-sort your imports if you use a checkstyle import order rule.
+Then fix the remaining compilation errors with [section 3](#3-renamed-and-removed-classes) and [section 4](#4-internal-api-changes), and re-sort your imports if you use a checkstyle import order rule.
 
 ---
 
-## 3. OpenLoadFlowParameters
-
-Parameter names, default values and the configuration file format (`open-loadflow-default-parameters`) are **unchanged**.
-
-Two enums moved from `OpenLoadFlowParameters` to `LfNetworkParameters`:
-
-| 2.4.0                                                               | 3.0.0                                                                                   |
-| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `OpenLoadFlowParameters.ReactiveRangeCheckMode`                     | `com.powsybl.na.network.LfNetworkParameters.ReactiveRangeCheckMode`                     |
-| `OpenLoadFlowParameters.FictitiousGeneratorVoltageControlCheckMode` | `com.powsybl.na.network.LfNetworkParameters.FictitiousGeneratorVoltageControlCheckMode` |
-
-The setters keep their names, only the parameter type changes:
-
-```java
-// 2.4.0
-parametersExt.setReactiveRangeCheckMode(OpenLoadFlowParameters.ReactiveRangeCheckMode.TARGET_P);
-
-// 3.0.0
-import com.powsybl.na.network.LfNetworkParameters;
-parametersExt.setReactiveRangeCheckMode(LfNetworkParameters.ReactiveRangeCheckMode.TARGET_P);
-```
-
-The other nested enums (`SlackDistributionFailureBehavior`, `VoltageInitModeOverride`, `TransformerVoltageControlMode`, `ShuntVoltageControlMode`, `PhaseShifterControlMode`, `ReportedFeatures`, `LowImpedanceBranchMode`) are still in `OpenLoadFlowParameters`.
-
----
-
-## 4. Renamed and removed classes
+## 3. Renamed and removed classes
 
 On top of the package changes of [section 2](#2-java-packages):
 
@@ -166,11 +140,11 @@ On top of the package changes of [section 2](#2-java-packages):
 | `com.powsybl.openloadflow.util.report.PowsyblOpenLoadFlowReportResourceBundle`                     | `com.powsybl.openloadflow.lf.PowsyblOpenLoadFlowReportResourceBundle`                                                                                  |
 | `com.powsybl.openloadflow.OpenLoadFlowReportConstants`                                             | Removed; the constants are in `NetworkReports` and `LfReports`                                                                                         |
 
-The DC network classes and methods changed from "DC line" to "DC branch" because DC switches are now supported (see [section 5](#5-internal-api-changes)).
+The DC network classes and methods changed from "DC line" to "DC branch" because DC switches are now supported (see [section 4](#4-internal-api-changes)).
 
 ---
 
-## 5. Internal API changes
+## 4. Internal API changes
 
 These only affect code that uses the internal model or equation system.
 
@@ -180,6 +154,16 @@ These only affect code that uses the internal model or equation system.
 | `addDcLine(LfDcLine)` | `addDcBranch(LfDcBranch)` |
 | `getDcLines()`        | `getDcBranches()`         |
 | `getDcLine(int)`      | `getDcBranch(int)`        |
+
+### `LfNetworkParameters`
+`LfNetworkParameters` no longer depends on `OpenLoadFlowParameters`. It has its own copies of two enums, used by its getters and setters:
+
+| 2.4.0                                                               | 3.0.0                                                                                   |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `OpenLoadFlowParameters.ReactiveRangeCheckMode`                     | `com.powsybl.na.network.LfNetworkParameters.ReactiveRangeCheckMode`                     |
+| `OpenLoadFlowParameters.FictitiousGeneratorVoltageControlCheckMode` | `com.powsybl.na.network.LfNetworkParameters.FictitiousGeneratorVoltageControlCheckMode` |
+
+`OpenLoadFlowParameters` still has its own `ReactiveRangeCheckMode` and `FictitiousGeneratorVoltageControlCheckMode` enums, unchanged. Only code that builds `LfNetworkParameters` directly is affected; `OpenLoadFlowParameters.createAcParameters` and similar methods do the conversion.
 
 ### `AcEquationType`
 Branch target equations now have one value per side:
@@ -206,7 +190,7 @@ Implementations registered with `@AutoService` or in `META-INF/services` only ne
 
 ---
 
-## 6. Reports
+## 5. Reports
 
 ### Resource bundles
 In 2.4.0, all Open LoadFlow report messages were in one bundle, `com.powsybl.openloadflow.reports`. In 3.0.0 they are split in two:
@@ -251,7 +235,7 @@ The HVDC AC emulation freezing and unfreezing messages, reported at each conting
 
 ---
 
-## 7. Test code
+## 6. Test code
 
 The test utilities and test networks are no longer published as a test-jar of `powsybl-open-loadflow`. They are now main code of the `powsybl-na-test` artifact.
 
@@ -276,7 +260,7 @@ Then update the imports: `com.powsybl.openloadflow.test..` becomes `com.powsybl.
 
 ---
 
-## 8. Behavior changes
+## 7. Behavior changes
 
 These changes may change results compared with 2.4.0.
 
@@ -293,6 +277,7 @@ These changes may change results compared with 2.4.0.
   - tan φ regulation: the `REACTIVE_POWER_PER_ACTIVE_POWER` regulation mode of powsybl-core 7.5.0 is supported (#1535).
   - HVDC AC emulation in DC sensitivity analysis (#1424).
   - DC LODF matrix computation (#1538).
+  - Network reduction with Ward equivalent, in the new `powsybl-na-reduction` artifact (#1534).
 - **Fixes:**
   - HVDC set point with several operator strategies (#1532).
   - HVDC actions on a disabled HVDC are ignored (#1533).
@@ -304,7 +289,7 @@ See the [release notes](https://github.com/powsybl/powsybl-network-analysis/rele
 
 ---
 
-## 9. Links
+## 8. Links
 
 The project is renamed **PowSyBl Network Analysis**. The old URLs redirect to the new ones.
 
