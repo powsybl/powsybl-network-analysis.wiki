@@ -36,7 +36,7 @@ The artifact keeps its name. If you depend on the load flow, security analysis o
 </dependency>
 ```
 
-The new modules come in transitively, except `powsybl-na-test`, which you only need for tests (see [Test code](#6-test-code)), and `open-reduction`, which is a new feature built on top of the load flow:
+The new modules come in transitively, except `powsybl-na-test`, which you only need for tests (see [Test code](#6-test-code)), and `powsybl-open-reduction`, which is a new feature built on top of the load flow:
 
 | Artifact | Content | Transitive from `powsybl-open-loadflow` |
 |---|---|---|
@@ -46,7 +46,7 @@ The new modules come in transitively, except `powsybl-na-test`, which you only n
 | `powsybl-na-equations` | Equation system, AC and DC equations (`com.powsybl.na.equations`) | yes |
 | `powsybl-na-test` | Test networks and test utilities (`com.powsybl.na.test`) | no, add it with `test` scope |
 | `powsybl-open-loadflow` | Load flow, security analysis and sensitivity analysis (`com.powsybl.openloadflow`) | — |
-| `open-reduction` | Network reduction with Ward equivalent (`com.powsybl.openreduction`), new in 3.0.0 | no, it depends on `powsybl-open-loadflow` |
+| `powsybl-open-reduction` | Network reduction with Ward equivalent (`com.powsybl.openreduction`), new in 3.0.0 | no, it depends on `powsybl-open-loadflow` |
 
 If your code only needs the network model or the equation system, you can depend on `powsybl-na-network` or `powsybl-na-equations` alone.
 
@@ -55,7 +55,7 @@ To use the network reduction, add:
 ```xml
 <dependency>
     <groupId>com.powsybl</groupId>
-    <artifactId>open-reduction</artifactId>
+    <artifactId>powsybl-open-reduction</artifactId>
     <version>3.0.0</version>
 </dependency>
 ```
@@ -287,7 +287,7 @@ These changes may change results compared with 2.4.0.
   - tan φ regulation: the `REACTIVE_POWER_PER_ACTIVE_POWER` regulation mode of powsybl-core 7.5.0 is supported (#1535).
   - HVDC AC emulation in DC sensitivity analysis (#1424).
   - DC LODF matrix computation (#1538).
-  - Network reduction with Ward equivalent, in the new `open-reduction` artifact (`com.powsybl.openreduction`) (#1534).
+  - Network reduction with Ward equivalent, in the new `powsybl-open-reduction` artifact (`com.powsybl.openreduction`) (#1534).
 - **Fixes:**
   - HVDC set point with several operator strategies (#1532).
   - HVDC actions on a disabled HVDC are ignored (#1533).
