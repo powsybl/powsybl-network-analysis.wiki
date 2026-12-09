@@ -280,6 +280,7 @@ These changes may change results compared with 2.4.0.
   - The spanning tree used to compute flows in zero impedance loops prefers branches with lower loading limits (#1544). Flows on parallel zero impedance branches can be distributed differently.
   - Security analysis detects limit violations on zero impedance branches (#1566), so new violations can appear.
 - **Limit scaling:** limit reductions are also applied to the legs of three-winding transformers, to tie lines and to boundary lines (#1572).
+- **Voltage initialization:** the voltage magnitude initializer, used when `voltageInitModeOverride` is `VOLTAGE_MAGNITUDE` or `FULL_VOLTAGE`, now uses the effective voltage ratio of each branch, including its shunt admittances, instead of the ratio `ρ1` alone. Each neighbor's weight is now `ρ1 / X` instead of `1 / X` (#1626). The initial voltages, and so the number of Newton-Raphson iterations, can change. They no longer depend on `linePerUnitMode`, and they are more accurate for the Π equivalents produced by a network reduction.
 - **AC/DC converters:**
   - Their active power limits are enforced by a new `AcDcConverterPowerLimits` outer loop when `useActiveLimits` is true (#1542).
   - DC switch resistance is taken into account (#1423).
